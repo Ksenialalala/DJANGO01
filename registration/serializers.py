@@ -13,17 +13,34 @@ from registration.models import (
 
 
 class RegistrationSerializer(serializers.ModelSerializer):
+    first_name = serializers.CharField(source='user.first_name', read_only=True)
+    last_name = serializers.CharField(source='user.last_name', read_only=True)
+    event_title = serializers.CharField(source='event.title', read_only=True)
 
     def create(self, validated_data):
         if "request" in self.context:
             validated_data["user"] = self.context["request"].user
-
         return super().create(validated_data)
-    
+
     class Meta:
         model = Registration
-        fields = ['id', 'user', 'event', 'registration_date', 'status']
-        read_only_fields = ['user', 'registration_date']
+        fields = [
+            'id',
+            'user',
+            'first_name',
+            'last_name',
+            'event',
+            'event_title',
+            'registration_date',
+            'status'
+        ]
+        read_only_fields = [
+            'user',
+            'first_name',
+            'last_name',
+            'event_title',
+            'registration_date'
+        ]
 
 class OrganizerSerializer(serializers.ModelSerializer):
 

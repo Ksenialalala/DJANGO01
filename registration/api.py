@@ -70,10 +70,14 @@ class RegistrationsViewset(
     def get_queryset(self):
         queryset = super().get_queryset()
 
-        if self.request.user.profile.role == Profile.Role.administrator:
-            return queryset
+        event_id = self.request.query_params.get('event')
+        status = self.request.query_params.get('status')
 
-        queryset = queryset.filter(user=self.request.user)
+        if event_id:
+            queryset = queryset.filter(event_id=event_id)
+
+        if status:
+            queryset = queryset.filter(status=status)
 
         return queryset
 
