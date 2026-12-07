@@ -1,60 +1,23 @@
 
 <script setup>
-import { onBeforeMount, ref, watch } from 'vue';
-import axios from 'axios';
+import { storeToRefs } from 'pinia';
+import useRegistrationsStore from '@/stores/registrationsStore';
 
-const registrations = ref([]);
-const events = ref([]);
-const selectedEvent = ref('');
-const selectedStatus = ref('');
-const loading = ref(false);
+const registrationsStore = useRegistrationsStore();
 
-const statuses = [
-    { value: 'CREATED', title: 'Создана' },
-    { value: 'CONFIRMED', title: 'Подтверждена' },
-    { value: 'CANCELLED', title: 'Отменена' },
-    { value: 'COMPLETED', title: 'Завершена' }
-];
+const {
+    registrations,
+    events,
+    selectedEvent,
+    selectedStatus,
+    statuses,
+    loading
+} = storeToRefs(registrationsStore);
 
-async function fetchEvents() {
-    let r = await axios.get('/api/events/');
-    events.value = r.data.results || r.data;
+function changeStatus(registration, status) {
+    registrationsStore.changeStatus(registration, status);
 }
 
-async function fetchRegistrations() {
-    loading.value = true;
-
-    let r = await axios.get('/api/registrations/', {
-        params: {
-            event: selectedEvent.value,
-            status: selectedStatus.value
-        }
-    });
-
-    registrations.value = r.data.results || r.data;
-    loading.value = false;
-}
-
-async function changeStatus(registration, status) {
-    await axios.patch(`/api/registrations/${registration.id}/`, {
-        status: status
-    });
-
-    registration.status = status;
-}
-
-watch(selectedEvent, () => {
-    fetchRegistrations();
-});
-
-watch(selectedStatus, () => {
-    fetchRegistrations();
-});
-
-onBeforeMount(() => {
-    fetchEvents();
-    fetchRegistrations();
-});
 </script>
 
 <template>
@@ -81,6 +44,7 @@ onBeforeMount(() => {
                 </option>
             </select>
         </div>
+
         <div class="mb-3">
             <label for="statusSelect" class="form-label">
                 Фильтр по статусу регистрации:
