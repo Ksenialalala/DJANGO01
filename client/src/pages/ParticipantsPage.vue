@@ -2,6 +2,7 @@
 <script setup>
 import { storeToRefs } from 'pinia';
 import useRegistrationsStore from '@/stores/registrationsStore';
+import RegistrationStatusCell from './ParticipantsPageComponents/RegistrationStatusCell.vue';
 
 const registrationsStore = useRegistrationsStore();
 
@@ -13,10 +14,6 @@ const {
     statuses,
     loading
 } = storeToRefs(registrationsStore);
-
-function changeStatus(registration, status) {
-    registrationsStore.changeStatus(registration, status);
-}
 
 </script>
 
@@ -82,25 +79,16 @@ function changeStatus(registration, status) {
             </thead>
 
             <tbody>
-                <tr v-for="registration in registrations" :key="registration.id">
-                    <td>{{ registration.last_name }}</td>
-                    <td>{{ registration.first_name }}</td>
-                    <td>{{ registration.event_title }}</td>
+                <tr v-for="r in registrations" :key="r.id">
+                    <td>{{ r.last_name }}</td>
+                    <td>{{ r.first_name }}</td>
+                    <td>{{ r.event_title }}</td>
 
-                    <td>
-                        <select
-                            class="form-select"
-                            :value="registration.status"
-                            @change="changeStatus(registration, $event.target.value)"
-                        >
-                            <option
-                                v-for="status in statuses"
-                                :key="status.value"
-                                :value="status.value"
-                            >
-                                {{ status.title }}
-                            </option>
-                        </select>
+                    <td style="padding: 1px; position: relative;">
+                        <RegistrationStatusCell
+                            :registration="r"
+                            :statuses="statuses"
+                        />
                     </td>
                 </tr>
             </tbody>
