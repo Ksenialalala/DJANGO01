@@ -69,6 +69,11 @@ async function onLogoutButtonCLick() {
                 >Участники</router-link
               >
             </li>
+            <li class="nav-item" v-if="role === 2">
+              <router-link class="nav-link" to="/totp"
+                >TOTP</router-link
+              >
+            </li>
           </ul>
           <ul class="navbar-nav">
             <li class="nav-item dropdown">

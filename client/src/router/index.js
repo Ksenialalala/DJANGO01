@@ -9,6 +9,7 @@ import MainPage from '@/pages/MainPage.vue'
 import LoginPage from '@/pages/LoginPage.vue'
 import useProfileStore from '@/stores/profileStore'
 import ParticipantsPage from "@/pages/ParticipantsPage.vue";
+import TOTPage from "@/pages/TOTPage.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -54,9 +55,14 @@ const router = createRouter({
       component: EventMaterialsView
     },
     {
-        path: "/participants",
-        name: "ParticipantsPage",
-        component: ParticipantsPage,
+      path: "/participants",
+      name: "ParticipantsPage",
+      component: ParticipantsPage,
+    },
+    {
+      path: "/totp",
+      name: "TOTPage",
+      component: TOTPage,
     }
   ],
 })
