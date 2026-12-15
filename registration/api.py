@@ -1,4 +1,5 @@
 import datetime
+import io
 
 import pyotp
 from rest_framework.viewsets import GenericViewSet
@@ -13,6 +14,9 @@ from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login
 from django.contrib.auth import authenticate
 from django.db.models import Count, Q
+from django.conf import settings
+from django.http import FileResponse
+from docxtpl import DocxTemplate
 
 from .serializers import ParticipantSerializer
 
@@ -111,6 +115,48 @@ class RegistrationsViewset(
 
         serializer = self.StatsSerializer(instance=stats)
         return Response(serializer.data)
+
+    @action(detail=False, methods=["GET"], url_path="generate-word")
+    def generate_word(self, request, *args, **kwargs):
+
+        if not TotpRequired().has_permission(request, self):
+            return Response(
+                {"detail": "Пожалуйста, пройдите двойную аутентификацию"},
+                status=403
+            )
+
+        path = settings.BASE_DIR / 'templates' / 'registration' / 'registrations.docx'
+        doc = DocxTemplate(path)
+
+        registrations = self.get_queryset().select_related('user', 'event')
+
+        context = {
+            "items": [
+                {
+                    "last_name": r.user.last_name if r.user else "",
+                    "first_name": r.user.first_name if r.user else "",
+                    "event": r.event.title if r.event else "",
+                    "date": r.registration_date.strftime("%d.%m.%Y %H:%M"),
+                    "status": r.get_status_display()
+                }
+                for r in registrations
+            ]
+        }
+
+        doc.render(context)
+
+        buffer = io.BytesIO()
+        doc.save(buffer)
+        buffer.seek(0)
+
+        response = FileResponse(
+            buffer,
+            as_attachment=True,
+            filename="Регистрации.docx"
+        )
+
+        return response
+
 
 
 class EventsViewset(

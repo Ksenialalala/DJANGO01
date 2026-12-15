@@ -55,19 +55,49 @@ const useRegistrationsStore = defineStore('RegistrationsStore', () => {
             }
         });
 
-        console.log(r.data);
-
         stats.value = r.data;
     }
 
-    async function changeStatus(registration, status) {
-        await axios.patch(`/api/registrations/${registration.id}/`, {
-            status: status
-        });
+    async function downloadWord() {
+        return await axios.get('/api/registrations/generate-word/', {
+            params: {
+                event: selectedEvent.value,
+                status: selectedStatus.value
+            },
+            responseType: 'blob'
+        })
+        .then(r => {
+            const url = window.URL.createObjectURL(new Blob([r.data]));
+            const link = document.createElement('a');
 
-        registration.status = status;
-        await fetchRegistrations();
-        await fetchStats();
+            link.href = url;
+            link.setAttribute('download', 'Регистрации.docx');
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            window.URL.revokeObjectURL(url);
+
+            return true;
+        })
+        .catch(() => false);
+    }
+
+    async function changeStatus(registration, status) {
+        const result = await axios.patch(`/api/registrations/${registration.id}/`, {
+            status: status
+        })
+        .then(() => true)
+        .catch(() => false);
+
+        if (result) {
+            registration.status = status;
+            await fetchRegistrations();
+            await fetchStats();
+        }
+
+        return result;
     }
 
     watch(selectedEvent, () => {
@@ -97,7 +127,8 @@ const useRegistrationsStore = defineStore('RegistrationsStore', () => {
         fetchEvents,
         fetchRegistrations,
         fetchStats,
-        changeStatus
+        changeStatus,
+        downloadWord
     };
 });
 

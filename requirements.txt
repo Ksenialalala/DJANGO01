@@ -8,3 +8,4 @@ Faker==40.54.0
 transliterate==1.10.2
 tqdm==4.70.1
 pyotp==2.12.4
+docxtpl==0.20.2

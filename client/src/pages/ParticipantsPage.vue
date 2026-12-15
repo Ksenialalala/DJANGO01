@@ -3,6 +3,7 @@
 import { storeToRefs } from 'pinia';
 import useRegistrationsStore from '@/stores/registrationsStore';
 import RegistrationStatusCell from './ParticipantsPageComponents/RegistrationStatusCell.vue';
+import DownloadRegistrationsWord from './ParticipantsPageComponents/DownloadRegistrationsWord.vue';
 
 const registrationsStore = useRegistrationsStore();
 
@@ -63,6 +64,10 @@ const {
                     {{ status.title }}
                 </option>
             </select>
+        </div>
+
+        <div class="mb-3">
+            <DownloadRegistrationsWord />
         </div>
 
         <div class="card mb-3">

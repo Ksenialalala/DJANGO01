@@ -17,15 +17,26 @@ const props = defineProps({
 const registrationsStore = useRegistrationsStore();
 
 async function onStatusChange(status) {
-    await registrationsStore.changeStatus(props.registration, status);
-    notyf.success({
-        duration: 1000,
-        message: 'Статус регистрации успешно изменён',
-        position: {
-            x: 'right',
-            y: 'top',
-        },
-    });
+    const result = await registrationsStore.changeStatus(props.registration, status);
+    if (result) {
+        notyf.success({
+            duration: 1000,
+            message: 'Статус регистрации успешно изменён',
+            position: {
+                x: 'right',
+                y: 'top',
+            },
+        });
+    } else {
+        notyf.error({
+            duration: 2000,
+            message: 'Пожалуйста, пройдите двойную аутентификацию',
+            position: {
+                x: 'right',
+                y: 'top',
+            },
+        });
+    }
 }
 </script>
 
