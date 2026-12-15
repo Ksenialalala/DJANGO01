@@ -12,6 +12,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login
 from django.contrib.auth import authenticate
+from django.db.models import Count, Q
 
 from .serializers import ParticipantSerializer
 
@@ -90,6 +91,26 @@ class RegistrationsViewset(
             queryset = queryset.filter(status=status)
 
         return queryset
+
+    class StatsSerializer(serializers.Serializer):
+        count = serializers.IntegerField()
+        created = serializers.IntegerField()
+        confirmed = serializers.IntegerField()
+        cancelled = serializers.IntegerField()
+        completed = serializers.IntegerField()
+
+    @action(detail=False, methods=["GET"], url_path="stats")
+    def get_stats(self, request, *args, **kwargs):
+        stats = self.get_queryset().aggregate(
+            count=Count("id"),
+            created=Count("id", filter=Q(status="CREATED")),
+            confirmed=Count("id", filter=Q(status="CONFIRMED")),
+            cancelled=Count("id", filter=Q(status="CANCELLED")),
+            completed=Count("id", filter=Q(status="COMPLETED"))
+        )
+
+        serializer = self.StatsSerializer(instance=stats)
+        return Response(serializer.data)
 
 
 class EventsViewset(

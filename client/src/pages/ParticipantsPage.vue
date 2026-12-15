@@ -12,7 +12,8 @@ const {
     selectedEvent,
     selectedStatus,
     statuses,
-    loading
+    loading,
+    stats
 } = storeToRefs(registrationsStore);
 
 </script>
@@ -62,6 +63,33 @@ const {
                     {{ status.title }}
                 </option>
             </select>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Статистика регистраций</h5>
+
+                <p class="mb-1">
+                    Всего регистраций: {{ stats.count }}
+                </p>
+
+                <p class="mb-1">
+                    Созданных регистраций: {{ stats.created }}
+                </p>
+
+                <p class="mb-1">
+                    Подтверждённых регистраций: {{ stats.confirmed }}
+                </p>
+
+                <p class="mb-0">
+                    Отменённых регистраций: {{ stats.cancelled }}
+                </p>
+
+                <p class="mb-0">
+                    Завершённых регистраций: {{ stats.completed }}
+                </p>
+
+            </div>
         </div>
 
         <div v-if="loading">

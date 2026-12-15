@@ -7,6 +7,14 @@ const useRegistrationsStore = defineStore('RegistrationsStore', () => {
     const registrations = ref([]);
     const events = ref([]);
 
+    const stats = ref({
+        count: 0,
+        created: 0,
+        confirmed: 0,
+        cancelled: 0,
+        completed: 0
+    });
+
     const selectedEvent = ref('');
     const selectedStatus = ref('');
 
@@ -39,25 +47,43 @@ const useRegistrationsStore = defineStore('RegistrationsStore', () => {
         loading.value = false;
     }
 
+    async function fetchStats() {
+        const r = await axios.get('/api/registrations/stats/', {
+            params: {
+                event: selectedEvent.value,
+                status: selectedStatus.value
+            }
+        });
+
+        console.log(r.data);
+
+        stats.value = r.data;
+    }
+
     async function changeStatus(registration, status) {
         await axios.patch(`/api/registrations/${registration.id}/`, {
             status: status
         });
 
         registration.status = status;
+        await fetchRegistrations();
+        await fetchStats();
     }
 
     watch(selectedEvent, () => {
         fetchRegistrations();
+        fetchStats();
     });
 
     watch(selectedStatus, () => {
         fetchRegistrations();
+        fetchStats();
     });
 
     onBeforeMount(() => {
         fetchEvents();
         fetchRegistrations();
+        fetchStats();
     });
 
     return {
@@ -67,8 +93,10 @@ const useRegistrationsStore = defineStore('RegistrationsStore', () => {
         selectedStatus,
         statuses,
         loading,
+        stats,
         fetchEvents,
         fetchRegistrations,
+        fetchStats,
         changeStatus
     };
 });
