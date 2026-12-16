@@ -58,15 +58,17 @@ const useRegistrationsStore = defineStore('RegistrationsStore', () => {
         stats.value = r.data;
     }
 
+    
     async function downloadWord() {
-        return await axios.get('/api/registrations/generate-word/', {
-            params: {
-                event: selectedEvent.value,
-                status: selectedStatus.value
-            },
-            responseType: 'blob'
-        })
-        .then(r => {
+        try {
+            const r = await axios.get('/api/registrations/generate-word/', {
+                params: {
+                    event: selectedEvent.value,
+                    status: selectedStatus.value
+                },
+                responseType: 'blob'
+            });
+
             const url = window.URL.createObjectURL(new Blob([r.data]));
             const link = document.createElement('a');
 
@@ -80,25 +82,34 @@ const useRegistrationsStore = defineStore('RegistrationsStore', () => {
             window.URL.revokeObjectURL(url);
 
             return true;
-        })
-        .catch(() => false);
+        } catch (error) {
+            return false;
+        }
     }
 
-    async function changeStatus(registration, status) {
-        const result = await axios.patch(`/api/registrations/${registration.id}/`, {
-            status: status
-        })
-        .then(() => true)
-        .catch(() => false);
 
-        if (result) {
+    
+    async function changeStatus(registration, status) {
+        let result = false;
+
+        try {
+            await axios.patch(`/api/registrations/${registration.id}/`, {
+                status: status
+            });
+
+            result = true;
+
             registration.status = status;
             await fetchRegistrations();
             await fetchStats();
+
+        } catch (error) {
+            result = false;
         }
 
         return result;
     }
+
 
     watch(selectedEvent, () => {
         fetchRegistrations();
