@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onBeforeMount } from "vue";
+import { ref, computed, onBeforeMount } from "vue";
 import axios from "axios";
 import useProfileStore from "@/stores/profileStore";
 import { storeToRefs } from "pinia";
@@ -7,8 +7,9 @@ import { storeToRefs } from "pinia";
 const profileStore = useProfileStore();
 const { role } = storeToRefs(profileStore);
 
-const organizers = ref({});
+const organizers = ref([]);
 const loading = ref(false);
+const searchText = ref("");
 
 const organizerToAdd = ref({});
 const organizerToEdit = ref({});
@@ -29,6 +30,17 @@ async function fetchOrganizers() {
   organizers.value = r.data;
   loading.value = false;
 }
+
+const filteredOrganizers = computed(() => {
+    return organizers.value.filter(organizer => {
+        return (
+            (organizer.name || "").toLowerCase().includes(searchText.value.toLowerCase()) ||
+            (organizer.position || "").toLowerCase().includes(searchText.value.toLowerCase()) ||
+            (organizer.phone || "").toLowerCase().includes(searchText.value.toLowerCase()) ||
+            (organizer.email || "").toLowerCase().includes(searchText.value.toLowerCase())
+        );
+    });
+});
 
 async function onOrganizerEditClick(organizer) {
   organizerToEdit.value = { ...organizer };
@@ -325,10 +337,30 @@ onBeforeMount(async () => {
       </div>
     </div>
 
+    <div class="container mt-3">
+      <div class="mb-3">
+          <label for="searchInput" class="form-label">
+              Поиск по организаторам:
+          </label>
+
+          <input
+              id="searchInput"
+              type="text"
+              class="form-control"
+              v-model="searchText"
+              placeholder="Введите имя, должность, телефон или email"
+          >
+      </div>
+    </div>
+
+    <div v-if="!loading && filteredOrganizers.length === 0">
+        Организаторы не найдены.
+    </div>
+
     <div v-if="loading">Гружу...</div>
 
     <div>
-      <div v-for="item in organizers" class="organizer-item">
+      <div v-for="item in filteredOrganizers" class="organizer-item">
         <div>
           <b>{{ item.name }}</b>
         </div>

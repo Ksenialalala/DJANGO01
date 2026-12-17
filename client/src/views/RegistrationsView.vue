@@ -233,7 +233,6 @@ onBeforeMount(async () => {
       </div>
     </div>
 
-    <!-- Список регистраций -->
     <div v-if="loading">Гружу...</div>
 
     <div>

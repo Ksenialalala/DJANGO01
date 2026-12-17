@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onBeforeMount } from "vue";
+import { ref, computed, onBeforeMount } from "vue";
 import axios from "axios";
 import useProfileStore from "@/stores/profileStore";
 import { storeToRefs } from "pinia";
@@ -7,10 +7,12 @@ import { storeToRefs } from "pinia";
 const profileStore = useProfileStore();
 const { role } = storeToRefs(profileStore);
 
-const events = ref({});
-const locations = ref({});
-const organizers = ref({});
+const events = ref([]);
+const locations = ref([]);
+const organizers = ref([]);
 const loading = ref(false);
+const searchQuery = ref("");
+const selectedStatus = ref("");
 
 const eventToAdd = ref({});
 const eventToEdit = ref({});
@@ -66,6 +68,31 @@ async function fetchEvents() {
     loading.value = false;
   }
 }
+
+const filteredEvents = computed(() => {
+  return events.value.filter((event) => {
+    const search = searchQuery.value.toLowerCase();
+
+    const matchesSearch =
+      (event.title || "").toLowerCase().includes(search) ||
+      (event.description || "").toLowerCase().includes(search);
+
+    const matchesStatus =
+      selectedStatus.value === "" ||
+      event.status === selectedStatus.value;
+
+    return matchesSearch && matchesStatus;
+  });
+})
+
+const eventsStats = computed(() => {
+  return {
+    total: filteredEvents.value.length,
+    planned: filteredEvents.value.filter((event) => event.status === "PLANNED").length,
+    completed: filteredEvents.value.filter((event) => event.status === "COMPLETED").length,
+    cancelled: filteredEvents.value.filter((event) => event.status === "CANCELLED").length,
+  };
+})
 
 async function fetchLocations() {
   const r = await axios.get("/api/locations/");
@@ -658,10 +685,75 @@ onBeforeMount(async () => {
       </div>
     </div>
 
+    <div class="container mt-3">
+      <div class="mb-3">
+        <label for="searchInput" class="form-label">
+          Поиск по мероприятиям:
+        </label>
+
+        <input
+          id="searchInput"
+          type="text"
+          class="form-control"
+          v-model="searchQuery"
+          placeholder="Введите название или описание мероприятия"
+        >
+      </div>
+
+      <div class="mb-3">
+        <label for="statusSelect" class="form-label">
+          Фильтр по статусу мероприятия:
+        </label>
+
+        <select
+          id="statusSelect"
+          class="form-select"
+          v-model="selectedStatus"
+        >
+          <option value="">Все статусы</option>
+          <option value="PLANNED">Запланировано</option>
+          <option value="COMPLETED">Завершено</option>
+          <option value="CANCELLED">Отменено</option>
+        </select>
+      </div>
+
+    </div>
+
+      
+    <div class="row p-2">
+      <div class="col">
+        <div class="border rounded p-2">
+          Всего мероприятий: {{ eventsStats.total }}
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="border rounded p-2">
+          Запланировано: {{ eventsStats.planned }}
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="border rounded p-2">
+          Завершено: {{ eventsStats.completed }}
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="border rounded p-2">
+          Отменено: {{ eventsStats.cancelled }}
+        </div>
+      </div>
+    </div>
+
+    <div v-if="!loading && filteredEvents.length === 0">
+      Мероприятия не найдены.
+    </div>
+
     <div v-if="loading">Гружу...</div>
 
     <div>
-      <div v-for="item in events" class="event-item">
+      <div v-for="item in filteredEvents" class="event-item">
         <div>
           <b>{{ item.title }}</b>
         </div>

@@ -1,10 +1,11 @@
 <script setup>
-import { ref, onBeforeMount } from "vue";
+import { ref, computed, onBeforeMount } from "vue";
 import axios from "axios";
 
-const eventMaterials = ref({});
-const events = ref({});
+const eventMaterials = ref([]);
+const events = ref([]);
 const loading = ref(false);
+const searchText = ref("");
 
 const eventMaterialToAdd = ref({});
 const eventMaterialToEdit = ref({});
@@ -29,6 +30,18 @@ async function fetchEvents() {
   console.log(r.data);
   events.value = r.data;
 }
+
+const filteredEventMaterials = computed(() => {
+    return eventMaterials.value.filter(material => {
+        const event = events.value.find(e => e.id === material.event);
+
+        return (
+            (material.title || "").toLowerCase().includes(searchText.value.toLowerCase()) ||
+            (material.description || "").toLowerCase().includes(searchText.value.toLowerCase()) ||
+            (event?.title || "").toLowerCase().includes(searchText.value.toLowerCase())
+        );
+    });
+});
 
 async function onEventMaterialEditClick(eventMaterial) {
   eventMaterialToEdit.value = { ...eventMaterial };
@@ -273,13 +286,31 @@ onBeforeMount(async () => {
       </div>
     </div>
 
-    <!-- Список материалов -->
+    <div class="container mt-3">
+      <div class="mb-3">
+          <label for="searchInput" class="form-label">
+              Поиск по материалам мероприятий:
+          </label>
+
+          <input
+              id="searchInput"
+              type="text"
+              class="form-control"
+              v-model="searchText"
+              placeholder="Введите название материала, описание или мероприятие"
+          >
+      </div>
+    </div>
+
+    <div v-if="!loading && filteredEventMaterials.length === 0">
+      Материалы не найдены.
+    </div>
 
     <div v-if="loading">Гружу...</div>
 
     <div>
       <div
-        v-for="item in eventMaterials"
+        v-for="item in filteredEventMaterials"
         :key="item.id"
         class="event-material-item"
       >

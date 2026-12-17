@@ -2,8 +2,9 @@
 import {computed, ref, onBeforeMount} from 'vue';
 import axios from 'axios';
 
-const locations = ref({});
+const locations = ref([]);
 const loading = ref(false);
+const searchText = ref("");
 const locationToAdd = ref({});
 const locationToEdit = ref({});
 
@@ -15,6 +16,15 @@ async function fetchLocations() {
     locations.value = r.data;
     loading.value = false;
 }
+
+const filteredLocations = computed(() => {
+    return locations.value.filter(location => {
+        return (
+            (location.name || "").toLowerCase().includes(searchText.value.toLowerCase()) ||
+            (location.address || "").toLowerCase().includes(searchText.value.toLowerCase())
+        );
+    });
+});
 
 async function onLocationEditClick(location) {
     locationToEdit.value = {...location};
@@ -113,9 +123,29 @@ onBeforeMount(async () => {
         </div>
     </div>
 
+    <div class="container mt-3">
+        <div class="mb-3">
+            <label for="searchInput" class="form-label">
+                Поиск по локациям:
+            </label>
+
+            <input
+                id="searchInput"
+                type="text"
+                class="form-control"
+                v-model="searchText"
+                placeholder="Введите название или адрес локации"
+            >
+        </div>
+    </div>
+
+    <div v-if="!loading && filteredLocations.length === 0">
+        Локации не найдены.
+    </div>
+
     <div v-if="loading">Гружу...</div>
     <div>
-        <div v-for="item in locations" class="location-item">
+        <div v-for="item in filteredLocations" class="location-item">
             <div>{{item.name}}</div>
             <button class="btn btn-success"
             @click="onLocationEditClick(item)"
