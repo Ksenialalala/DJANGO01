@@ -207,16 +207,6 @@ class ReviewsViewset(
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
 
-    def get_queryset(self):
-        queryset = super().get_queryset()
-
-        if self.request.user.profile.role == Profile.Role.administrator:
-            return queryset
-
-        queryset = queryset.filter(user=self.request.user)
-
-        return queryset
-
 
 class EventMaterialsViewset(
     mixins.CreateModelMixin,

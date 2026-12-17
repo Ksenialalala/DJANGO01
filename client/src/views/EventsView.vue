@@ -17,6 +17,12 @@ const selectedStatus = ref("");
 const eventToAdd = ref({});
 const eventToEdit = ref({});
 
+const reviewToAdd = ref({
+  event: null,
+  rating: 5,
+  comment: "",
+});
+
 const eventsPictureRef = ref();
 const eventsEditPictureRef = ref();
 
@@ -298,6 +304,24 @@ async function onRemoveClick(event) {
 
 async function onRegisterOnEventClick(event) {
   await axios.post(`/api/events/${event.id}/register/`)
+}
+
+function onReviewClick(event) {
+  reviewToAdd.value = {
+    event: event.id,
+    rating: 5,
+    comment: "",
+  };
+}
+
+async function onReviewAdd() {
+  await axios.post("/api/reviews/", reviewToAdd.value);
+
+  reviewToAdd.value = {
+    event: null,
+    rating: 5,
+    comment: "",
+  };
 }
 
 onBeforeMount(async () => {
@@ -685,6 +709,70 @@ onBeforeMount(async () => {
       </div>
     </div>
 
+    <div
+      class="modal fade"
+      id="addReviewModal"
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Оставить отзыв</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Закрыть"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Оценка</label>
+              <input
+                v-model.number="reviewToAdd.rating"
+                type="number"
+                class="form-control"
+                min="1"
+                max="5"
+                step="0.5"
+              />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Комментарий</label>
+              <textarea
+                v-model="reviewToAdd.comment"
+                class="form-control"
+                rows="4"
+                placeholder="Напишите свой отзыв..."
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Отмена
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-bs-dismiss="modal"
+              @click="onReviewAdd"
+            >
+              Отправить отзыв
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="container mt-3">
       <div class="mb-3">
         <label for="searchInput" class="form-label">
@@ -720,29 +808,25 @@ onBeforeMount(async () => {
     </div>
 
       
-    <div class="row p-2">
-      <div class="col">
-        <div class="border rounded p-2">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Статистика мероприятий</h5>
+
+        <p class="mb-1">
           Всего мероприятий: {{ eventsStats.total }}
-        </div>
-      </div>
+        </p>
 
-      <div class="col">
-        <div class="border rounded p-2">
-          Запланировано: {{ eventsStats.planned }}
-        </div>
-      </div>
+        <p class="mb-1">
+          Запланированных мероприятий: {{ eventsStats.planned }}
+        </p>
 
-      <div class="col">
-        <div class="border rounded p-2">
-          Завершено: {{ eventsStats.completed }}
-        </div>
-      </div>
+        <p class="mb-1">
+          Завершённых мероприятий: {{ eventsStats.completed }}
+        </p>
 
-      <div class="col">
-        <div class="border rounded p-2">
-          Отменено: {{ eventsStats.cancelled }}
-        </div>
+        <p class="mb-0">
+          Отменённых мероприятий: {{ eventsStats.cancelled }}
+        </p>
       </div>
     </div>
 
@@ -800,6 +884,14 @@ onBeforeMount(async () => {
         </button>
         <button class="btn btn-danger" @click="onRegisterOnEventClick(item)">
           Зарегаться
+        </button>
+        <button
+          class="btn btn-primary"
+          data-bs-toggle="modal"
+          data-bs-target="#addReviewModal"
+          @click="onReviewClick(item)"
+        >
+          Оставить отзыв
         </button>
       </div>
     </div>

@@ -128,7 +128,7 @@ onBeforeMount(async () => {
 
 <template>
   <div class="container-fluid">
-    <div class="p-2">
+    <div v-if="role === 2" class="p-2">
       <form @submit.prevent.stop="onReviewAdd">
         <div class="row">
           <div class="col">
