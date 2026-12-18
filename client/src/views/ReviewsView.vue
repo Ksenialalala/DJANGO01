@@ -13,6 +13,7 @@ const loading = ref(false);
 const searchText = ref("");
 const selectedEvent = ref("");
 const selectedRating = ref("");
+const showMyReviews = ref(false);
 
 const reviewToAdd = ref({});
 const reviewToEdit = ref({});
@@ -22,16 +23,12 @@ async function fetchReviews() {
 
   const r = await axios.get("/api/reviews/");
 
-  console.log(r.data);
-
   reviews.value = r.data;
   loading.value = false;
 }
 
 async function fetchEvents() {
   const r = await axios.get("/api/events/");
-
-  console.log(r.data);
 
   events.value = r.data;
 }
@@ -57,6 +54,9 @@ const filteredReviews = computed(() => {
       selectedEvent.value === "" ||
       review.event === Number(selectedEvent.value);
 
+    const matchesUser =
+      !showMyReviews.value || review.user === userId.value;
+
     const rating = Number(review.rating);
 
     let matchesRating = true;
@@ -71,7 +71,7 @@ const filteredReviews = computed(() => {
       matchesRating = rating >= 1 && rating < 2;
     }
 
-    return matchesSearch && matchesEvent && matchesRating;
+    return matchesSearch && matchesEvent && matchesRating && matchesUser;
   });
 })
 
@@ -106,8 +106,6 @@ async function onUpdateReview() {
 }
 
 async function onReviewAdd() {
-  console.log(reviewToAdd.value);
-
   await axios.post("/api/reviews/", reviewToAdd.value);
 
   await fetchReviews();
@@ -117,6 +115,16 @@ async function onRemoveClick(review) {
   await axios.delete(`/api/reviews/${review.id}/`);
 
   await fetchReviews();
+}
+
+function formatDate(date) {
+  return new Date(date).toLocaleString("ru-RU", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 onBeforeMount(async () => {
@@ -271,6 +279,13 @@ onBeforeMount(async () => {
     >
   </div>
 
+  <button
+    class="btn btn-primary mb-3"
+    @click="showMyReviews = !showMyReviews"
+  >
+    {{ showMyReviews ? 'Все отзывы' : 'Мои отзывы' }}
+  </button>
+
   <div class="mb-3">
     <label for="eventSelect" class="form-label">
       Фильтр по мероприятию:
@@ -324,27 +339,44 @@ onBeforeMount(async () => {
 
     <div>
       <div v-for="item in filteredReviews" class="review-item">
-        <div>Мероприятие: {{ getEventTitle(item) }}</div>
+        <div class="review-info">
+          <h5 class="review-title">{{ getEventTitle(item) }}</h5>
 
-        <div>Оценка: {{ item.rating }}</div>
+          <div class="review-details">
+            <div>
+              <span class="detail-label">Оценка</span>
+              <span>{{ item.rating }}</span>
+            </div>
 
-        <div>Комментарий: {{ item.comment }}</div>
+            <div>
+              <span class="detail-label">Дата</span>
+              <span>{{ formatDate(item.review_date) }}</span>
+            </div>
 
-        <div>Дата: {{ item.review_date }}</div>
+            <div>
+              <span class="detail-label">Комментарий</span>
+              <span>{{ item.comment }}</span>
+            </div>
+          </div>
+        </div>
 
-        <button
+        <div
           v-if="item.user === userId || role === 2"
-          class="btn btn-success"
-          @click="onReviewEditClick(item)"
-          data-bs-toggle="modal"
-          data-bs-target="#editReviewModal"
+          class="review-actions"
         >
-          <i class="bi bi-pencil-fill"></i>
-        </button>
+          <button
+            class="btn btn-success"
+            @click="onReviewEditClick(item)"
+            data-bs-toggle="modal"
+            data-bs-target="#editReviewModal"
+          >
+            <i class="bi bi-pencil-fill"></i>
+          </button>
 
-        <button v-if="item.user === userId || role === 2" class="btn btn-danger" @click="onRemoveClick(item)">
-          <i class="bi bi-x-circle"></i>
-        </button>
+          <button class="btn btn-danger" @click="onRemoveClick(item)">
+            <i class="bi bi-x-circle"></i>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -353,15 +385,42 @@ onBeforeMount(async () => {
 
 <style lang="scss" scoped>
 .review-item {
-  padding: 0.5rem;
-  margin: 0.5rem 0;
+  padding: 15px;
+  margin: 10px 0;
   border: 1px solid silver;
   border-radius: 8px;
-
   display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-content: center;
+  grid-template-columns: 1fr auto;
+  gap: 15px;
   align-items: center;
-  gap: 16px;
+}
+
+.review-title {
+  margin-bottom: 10px;
+}
+
+.review-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+}
+
+.review-details > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-label {
+  color: #777;
+  font-size: 13px;
+}
+
+.review-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 </style>
