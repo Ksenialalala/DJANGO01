@@ -17,6 +17,7 @@ const organizerToEdit = ref({});
 const organizersPictureRef = ref();
 const organizerAddImageUrl = ref();
 const organizersEditPictureRef = ref();
+const organizerEditImageUrl = ref();
 
 const selectedImage = ref();
 
@@ -24,8 +25,6 @@ async function fetchOrganizers() {
   loading.value = true;
 
   const r = await axios.get("/api/organizers/");
-
-  console.log(r.data);
 
   organizers.value = r.data;
   loading.value = false;
@@ -44,6 +43,7 @@ const filteredOrganizers = computed(() => {
 
 async function onOrganizerEditClick(organizer) {
   organizerToEdit.value = { ...organizer };
+  organizerEditImageUrl.value = organizer.image;
 }
 
 async function onUpdateOrganizer() {
@@ -64,8 +64,6 @@ async function onUpdateOrganizer() {
 }
 
 async function onOrganizerAdd() {
-  console.log(organizerToAdd.value);
-
   const formData = new FormData();
 
   formData.append("name", organizerToAdd.value.name);
@@ -84,26 +82,25 @@ async function onOrganizerAdd() {
   await fetchOrganizers();
 }
 
-async function organizersAddPictureChange() {
-  organizerAddImageUrl.value = URL.createObjectURL(
-    organizersPictureRef.value.files[0]
-  );
+function organizersAddPictureChange() {
+  const file = organizersPictureRef.value.files[0];
+
+  if (file) {
+    organizerAddImageUrl.value = URL.createObjectURL(file);
+  }
+}
+
+function organizersEditPictureChange() {
+  const file = organizersEditPictureRef.value.files[0];
+
+  if (file) {
+    organizerToEdit.value.image = file;
+    organizerEditImageUrl.value = URL.createObjectURL(file);
+  }
 }
 
 function onImageClick(image) {
   selectedImage.value = image;
-}
-
-function organizersEditPictureChange() {
-  organizerToEdit.value.image = organizersEditPictureRef.value.files[0];
-}
-
-function onImageChange(event) {
-  organizerToAdd.value.image = event.target.files[0];
-}
-
-function onEditImageChange(event) {
-  organizerToEdit.value.image = event.target.files[0];
 }
 
 async function onRemoveClick(organizer) {
@@ -174,26 +171,36 @@ onBeforeMount(async () => {
 
         <div class="row mt-2">
           <div class="col">
-            <label class="form-label">Изображение</label>
+            <label class="form-label">Фотография</label>
 
             <input
               type="file"
               class="form-control"
               ref="organizersPictureRef"
+              accept="image/*"
               @change="organizersAddPictureChange"
             />
           </div>
 
           <div class="col-auto">
-            <img :src="organizerAddImageUrl" style="max-height: 60px" alt="" />
+            <img
+              v-if="organizerAddImageUrl"
+              :src="organizerAddImageUrl"
+              class="organizer-preview"
+              alt=""
+              @click="onImageClick(organizerAddImageUrl)"
+              data-bs-toggle="modal"
+              data-bs-target="#imageModal"
+            />
           </div>
 
-          <div class="col-auto d-flex align-items-end">
+          <div class="col-auto d-flex align-items-end mt-2">
             <button class="btn btn-primary">Добавить</button>
           </div>
         </div>
       </form>
     </div>
+    
 
     <div class="modal fade" id="editOrganizerModal" tabindex="-1" v-if="role === 2">
       <div class="modal-dialog modal-lg">
@@ -260,12 +267,13 @@ onBeforeMount(async () => {
 
             <div class="row mt-2">
               <div class="col">
-                <label class="form-label"> Изображение </label>
+                <label class="form-label"> Фотография </label>
 
                 <input
                   type="file"
                   class="form-control"
                   ref="organizersEditPictureRef"
+                  accept="image/*"
                   @change="organizersEditPictureChange"
                 />
               </div>
@@ -275,9 +283,12 @@ onBeforeMount(async () => {
 
                 <div v-if="organizerToEdit.image">
                   <img
-                    :src="organizerToEdit.image"
-                    style="max-height: 100px"
+                    :src="organizerEditImageUrl"
+                    class="organizer-preview"
                     alt=""
+                    @click="onImageClick(organizerEditImageUrl)"
+                    data-bs-toggle="modal"
+                    data-bs-target="#imageModal"
                   />
                 </div>
               </div>
@@ -361,39 +372,57 @@ onBeforeMount(async () => {
 
     <div>
       <div v-for="item in filteredOrganizers" class="organizer-item">
-        <div>
-          <b>{{ item.name }}</b>
+        <div class="organizer-content">
+          <div class="organizer-info">
+            <div class="organizer-header">
+              <h5 class="organizer-title">{{ item.name }}</h5>
+            </div>
+
+            <div class="organizer-details">
+              <div>
+                <span class="detail-label">Должность</span>
+                <span>{{ item.position }}</span>
+              </div>
+
+              <div>
+                <span class="detail-label">Телефон</span>
+                <span>{{ item.phone }}</span>
+              </div>
+
+              <div>
+                <span class="detail-label">Email</span>
+                <span>{{ item.email }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="organizer-media">
+            <img
+              v-if="item.image"
+              :src="item.image"
+              class="organizer-image"
+              alt=""
+              @click="onImageClick(item.image)"
+              data-bs-toggle="modal"
+              data-bs-target="#imageModal"
+            />
+
+            <div v-if="role === 2" class="organizer-admin-actions">
+              <button
+                class="btn btn-success"
+                @click="onOrganizerEditClick(item)"
+                data-bs-toggle="modal"
+                data-bs-target="#editOrganizerModal"
+              >
+                <i class="bi bi-pencil-fill"></i>
+              </button>
+
+              <button class="btn btn-danger" @click="onRemoveClick(item)">
+                <i class="bi bi-x-circle"></i>
+              </button>
+            </div>
+          </div>
         </div>
-
-        <div>Должность: {{ item.position }}</div>
-
-        <div>Телефон: {{ item.phone }}</div>
-
-        <div>Email: {{ item.email }}</div>
-
-        <div v-show="item.image">
-          <img
-            :src="item.image"
-            style="max-height: 60px; cursor: pointer"
-            @click="onImageClick(item.image)"
-            data-bs-toggle="modal"
-            data-bs-target="#imageModal"
-          />
-        </div>
-
-        <button
-          v-if="role === 2"
-          class="btn btn-success"
-          @click="onOrganizerEditClick(item)"
-          data-bs-toggle="modal"
-          data-bs-target="#editOrganizerModal"
-        >
-          <i class="bi bi-pencil-fill"></i>
-        </button>
-
-        <button v-if="role === 2" class="btn btn-danger" @click="onRemoveClick(item)">
-          <i class="bi bi-x-circle"></i>
-        </button>
       </div>
     </div>
   </div>
@@ -402,20 +431,69 @@ onBeforeMount(async () => {
 
 <style lang="scss" scoped>
 .organizer-item {
-  padding: 0.5rem;
-  margin: 0.5rem 0;
+  padding: 15px;
+  margin: 10px 0;
   border: 1px solid silver;
   border-radius: 8px;
+}
 
+.organizer-content {
   display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-content: center;
+  grid-template-columns: 1fr auto;
+  gap: 15px;
   align-items: center;
-  gap: 16px;
+}
+
+.organizer-header {
+  margin-bottom: 10px;
+}
+
+.organizer-title {
+  margin: 0;
+}
+
+.organizer-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+}
+
+.organizer-details > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-label {
+  color: #777;
+  font-size: 13px;
+}
+
+.organizer-media {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .organizer-image {
   max-width: 200px;
   max-height: 150px;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+.organizer-preview {
+  max-width: 200px;
+  max-height: 100px;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+.organizer-admin-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 </style>
