@@ -324,6 +324,23 @@ async function onReviewAdd() {
   };
 }
 
+function formatDate(date) {
+  return new Date(date).toLocaleString("ru-RU", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function getStatus(status) {
+  if (status === "PLANNED") return "Запланировано";
+  if (status === "COMPLETED") return "Завершено";
+  if (status === "CANCELLED") return "Отменено";
+  return status;
+}
+
 onBeforeMount(async () => {
   await fetchEvents();
   await fetchLocations();
@@ -427,7 +444,9 @@ onBeforeMount(async () => {
               <label>Статус</label>
             </div>
           </div>
+        </div>
 
+        <div class="row mt-2">
           <div class="col">
             <label class="form-label">Фотографии</label>
             <input
@@ -461,7 +480,7 @@ onBeforeMount(async () => {
             <img :src="eventAddImageUrl" style="max-height: 60px" alt="" />
           </div>
 
-          <div class="col-auto d-flex align-items-end">
+          <div class="col-auto d-flex align-items-end mt-2">
             <button class="btn btn-primary">Добавить</button>
           </div>
         </div>
@@ -838,61 +857,105 @@ onBeforeMount(async () => {
 
     <div>
       <div v-for="item in filteredEvents" class="event-item">
-        <div>
-          <b>{{ item.title }}</b>
+        <div class="event-content">
+          <div class="event-info">
+            <div class="event-header">
+              <h5 class="event-title">{{ item.title }}</h5>
+
+              <span
+                class="badge"
+                :class="{
+                  'bg-primary': item.status === 'PLANNED',
+                  'bg-success': item.status === 'COMPLETED',
+                  'bg-danger': item.status === 'CANCELLED'
+                }"
+              >
+                {{ getStatus(item.status) }}
+              </span>
+            </div>
+
+            <p class="event-description">
+              {{ item.description }}
+            </p>
+
+            <div class="event-details">
+              <div>
+                <span class="detail-label">Место проведения</span>
+                <span>{{ item.location }}</span>
+              </div>
+
+              <div>
+                <span class="detail-label">Организатор</span>
+                <span>{{ item.organizer }}</span>
+              </div>
+
+              <div>
+                <span class="detail-label">Дата проведения</span>
+                <span>{{ formatDate(item.event_date) }}</span>
+              </div>
+
+              <div>
+                <span class="detail-label">Количество участников</span>
+                <span>{{ item.max_participants }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="event-media">
+            <div class="d-flex flex-wrap gap-2">
+              <img
+                v-for="(image, index) in item.images"
+                :key="image.id"
+                :src="image.image"
+                class="event-image"
+                alt=""
+                @click="onImageClick(item.images, index)"
+                data-bs-toggle="modal"
+                data-bs-target="#imageModal"
+              />
+            </div>
+
+            <div v-if="role === 2" class="event-admin-actions">
+              <button
+                type="button"
+                class="btn btn-success"
+                title="Изменить"
+                @click="onEventEditClick(item)"
+                data-bs-toggle="modal"
+                data-bs-target="#editEventModal"
+              >
+                <i class="bi bi-pencil-fill"></i>
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-danger"
+                title="Удалить"
+                @click="onRemoveClick(item)"
+              >
+                <i class="bi bi-x-circle"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="event-user-actions">
+            <button
+              class="btn btn-success"
+              @click="onRegisterOnEventClick(item)"
+            >
+              Зарегистрироваться
+            </button>
+
+            <button
+              class="btn btn-info"
+              data-bs-toggle="modal"
+              data-bs-target="#addReviewModal"
+              @click="onReviewClick(item)"
+            >
+              Оставить отзыв
+            </button>
+          </div>
         </div>
-
-        <div>
-          {{ item.description }}
-        </div>
-
-        <div>Место: {{ item.location }}</div>
-
-        <div>Организатор: {{ item.organizer }}</div>
-
-        <div>Дата: {{ item.event_date }}</div>
-
-        <div>Участники: {{ item.max_participants }}</div>
-
-        <div>Статус: {{ item.status }}</div>
-
-        <div class="d-flex flex-wrap gap-2">
-          <img
-            v-for="(image, index) in item.images"
-            :key="image.id"
-            :src="image.image"
-            class="event-image"
-            alt=""
-            @click="onImageClick(item.images, index)"
-            data-bs-toggle="modal"
-            data-bs-target="#imageModal"
-          />
-        </div>
-
-        <button
-          v-if="role === 2"
-          class="btn btn-success"
-          @click="onEventEditClick(item)"
-          data-bs-toggle="modal"
-          data-bs-target="#editEventModal"
-        >
-          <i class="bi bi-pencil-fill"></i>
-        </button>
-
-        <button v-if="role === 2" class="btn btn-danger" @click="onRemoveClick(item)">
-          <i class="bi bi-x-circle"></i>
-        </button>
-        <button class="btn btn-danger" @click="onRegisterOnEventClick(item)">
-          Зарегаться
-        </button>
-        <button
-          class="btn btn-primary"
-          data-bs-toggle="modal"
-          data-bs-target="#addReviewModal"
-          @click="onReviewClick(item)"
-        >
-          Оставить отзыв
-        </button>
       </div>
     </div>
   </div>
@@ -902,16 +965,62 @@ onBeforeMount(async () => {
 
 <style lang="scss" scoped>
 .event-item {
-  padding: 0.5rem;
-  margin: 0.5rem 0;
+  padding: 15px;
+  margin: 10px 0;
   border: 1px solid silver;
   border-radius: 8px;
+}
 
+.event-content {
   display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-content: center;
+  grid-template-columns: 1fr auto;
+  gap: 15px;
+}
+
+.event-header {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.event-title {
+  margin: 0;
+}
+
+.event-description {
+  color: #666;
+}
+
+.event-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+}
+
+.event-details > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-label {
+  color: #777;
+  font-size: 13px;
+}
+
+.event-media {
+  display: flex;
+  gap: 10px;
+}
+
+.event-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 420px;
 }
 
 .event-image {
@@ -921,10 +1030,23 @@ onBeforeMount(async () => {
   cursor: pointer;
 }
 
+.event-admin-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.event-user-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid #eee;
+}
+
 .photo-item {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: 4px;
 }
 
