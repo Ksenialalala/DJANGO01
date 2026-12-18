@@ -12,7 +12,6 @@ const locationToEdit = ref({});
 async function fetchLocations() {
     loading.value = true;
     const r = await axios.get("/api/locations/");
-    console.log(r.data)
     locations.value = r.data;
     loading.value = false;
 }
@@ -38,8 +37,6 @@ async function onUpdateLocation() {
 }
 
 async function onLocationAdd() {
-    console.log(locationToAdd.value);
-
     await axios.post("/api/locations/", locationToAdd.value);
     await fetchLocations();
 }
@@ -75,7 +72,7 @@ onBeforeMount(async () => {
                 </div>
                 <div class="col">
                     <div class="form-floating">
-                        <input type="text" class="form-control" v-model="locationToAdd.capacity" required/>
+                        <input type="number" class="form-control" v-model="locationToAdd.capacity" required/>
                         <label for="floatingInput">Вместимость</label>
                     </div>
                 </div>
@@ -109,7 +106,7 @@ onBeforeMount(async () => {
                     </div>
                     <div class="col">
                         <div class="form-floating">
-                            <input type="text" class="form-control" v-model="locationToEdit.capacity"/>
+                            <input type="number" class="form-control" v-model="locationToEdit.capacity"/>
                             <label for="floatingInput">Вместимость</label>
                         </div>
                     </div>
@@ -146,16 +143,32 @@ onBeforeMount(async () => {
     <div v-if="loading">Гружу...</div>
     <div>
         <div v-for="item in filteredLocations" class="location-item">
-            <div>{{item.name}}</div>
-            <button class="btn btn-success"
-            @click="onLocationEditClick(item)"
-                data-bs-toggle="modal" 
-                data-bs-target="#editLocationModal">
-                <i class="bi bi-pencil-fill"></i>
-            </button>
-            <button class="btn btn-danger" @click="onRemoveClick(item)">
-                <i class="bi bi-x-circle"></i>
-            </button>
+            <div class="location-info">
+                <h5 class="location-title">{{ item.name }}</h5>
+
+                <div class="location-details">
+                    <div>
+                        <span class="detail-label">Адрес</span>
+                        <span>{{ item.address }}</span>
+                    </div>
+
+                    <div>
+                        <span class="detail-label">Вместимость</span>
+                        <span>{{ item.capacity }} чел.</span>
+                    </div>
+                </div>
+            </div>
+            <div class="location-actions">
+                <button class="btn btn-success"
+                    @click="onLocationEditClick(item)"
+                    data-bs-toggle="modal" 
+                    data-bs-target="#editLocationModal">
+                    <i class="bi bi-pencil-fill"></i>
+                </button>
+                <button class="btn btn-danger" @click="onRemoveClick(item)">
+                    <i class="bi bi-x-circle"></i>
+                </button>
+            </div>
         </div>
     </div>
 </div>
@@ -163,14 +176,41 @@ onBeforeMount(async () => {
 
 <style lang="scss" scoped>
 .location-item {
-    padding: 0.5rem;
-    margin: 0.5rem 0;
+    padding: 15px;
+    margin: 10px 0;
     border: 1px solid silver;
     border-radius: 8px;
     display: grid;
-    grid-template-columns: 1fr auto auto auto;
-    align-content: center;
+    grid-template-columns: 1fr auto;
+    gap: 15px;
     align-items: center;
-    gap: 16px;
+}
+
+.location-title {
+    margin-bottom: 10px;
+}
+
+.location-details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+}
+
+.location-details > div {
+    display: flex;
+    flex-direction: column;
+}
+
+.detail-label {
+    color: #777;
+    font-size: 13px;
+}
+
+.location-actions {
+    display: flex;
+    gap: 8px;
 }
 </style>
