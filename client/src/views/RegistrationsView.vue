@@ -2,9 +2,9 @@
 import { ref, onBeforeMount } from "vue";
 import axios from "axios";
 
-const registrations = ref({});
-const events = ref({});
-const users = ref({});
+const registrations = ref([]);
+const events = ref([]);
+const users = ref([]);
 const loading = ref(false);
 
 const registrationToAdd = ref({});
@@ -25,9 +25,46 @@ async function fetchEvents() {
 }
 
 async function fetchUsers() {
-  const r = await axios.get("/api/users/");
+  const r = await axios.get("/api/participants/");
   console.log(r.data);
   users.value = r.data;
+}
+
+function getUserName(registration) {
+  const user = users.value.find(user => user.id === registration.user);
+
+  if (user) {
+    const name = `${user.first_name || ""} ${user.last_name || ""}`.trim();
+
+    return name || user.username;
+  }
+
+  return registration.user;
+}
+
+function getEventTitle(registration) {
+  const event = events.value.find(event => event.id === registration.event);
+
+  return event ? event.title : registration.event;
+}
+
+function getStatus(status) {
+  if (status === "CREATED") return "Создана";
+  if (status === "CONFIRMED") return "Подтверждена";
+  if (status === "CANCELLED") return "Отменена";
+  if (status === "COMPLETED") return "Завершена";
+
+  return status;
+}
+
+function formatDate(date) {
+  return new Date(date).toLocaleString("ru-RU", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 async function onRegistrationEditClick(registration) {
@@ -61,8 +98,7 @@ onBeforeMount(async () => {
 
 <template>
   <div class="container-fluid">
-    <!-- Форма добавления -->
-    <div class="p-2">
+    <div v-if="role == 2" class="p-2">
       <form @submit.prevent.stop="onRegistrationAdd">
         <div class="row">
           <div class="col">
@@ -134,7 +170,6 @@ onBeforeMount(async () => {
       </form>
     </div>
 
-    <!-- Модальное окно редактирования -->
     <div class="modal fade" id="editRegistrationModal" tabindex="-1">
       <div class="modal-dialog">
         <div class="modal-content">
@@ -236,31 +271,45 @@ onBeforeMount(async () => {
     <div v-if="loading">Гружу...</div>
 
     <div>
-      <div
-        v-for="item in registrations"
-        :key="item.id"
-        class="registration-item"
-      >
-        <div>Пользователь: {{ item.user }}</div>
+      <div v-for="item in registrations" class="registration-item">
+        <div class="registration-info">
+          <h5 class="registration-title">
+            {{ getEventTitle(item) }}
+          </h5>
 
-        <div>Мероприятие: {{ item.event }}</div>
+          <div class="registration-details">
+            <div>
+              <span class="detail-label">Пользователь</span>
+              <span>{{ getUserName(item) }}</span>
+            </div>
 
-        <div>Статус: {{ item.status }}</div>
+            <div>
+              <span class="detail-label">Статус</span>
+              <span>{{ getStatus(item.status) }}</span>
+            </div>
 
-        <div>Дата регистрации: {{ item.registration_date }}</div>
+            <div>
+              <span class="detail-label">Дата регистрации</span>
+              <span>{{ formatDate(item.registration_date) }}</span>
+            </div>
+          </div>
+        </div>
 
-        <button
-          class="btn btn-success"
-          @click="onRegistrationEditClick(item)"
-          data-bs-toggle="modal"
-          data-bs-target="#editRegistrationModal"
-        >
-          <i class="bi bi-pencil-fill"></i>
-        </button>
+        <div class="registration-actions">
+          <button
+            v-if="role == 2"
+            class="btn btn-success"
+            @click="onRegistrationEditClick(item)"
+            data-bs-toggle="modal"
+            data-bs-target="#editRegistrationModal"
+          >
+            <i class="bi bi-pencil-fill"></i>
+          </button>
 
-        <button class="btn btn-danger" @click="onRemoveClick(item)">
-          <i class="bi bi-x-circle"></i>
-        </button>
+          <button class="btn btn-danger" @click="onRemoveClick(item)">
+            <i class="bi bi-x-circle"></i>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -268,17 +317,42 @@ onBeforeMount(async () => {
 
 <style lang="scss" scoped>
 .registration-item {
-  padding: 0.5rem;
-  margin: 0.5rem 0;
+  padding: 15px;
+  margin: 10px 0;
   border: 1px solid silver;
   border-radius: 8px;
-
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr auto auto;
-
-  align-content: center;
+  grid-template-columns: 1fr auto;
+  gap: 15px;
   align-items: center;
+}
 
-  gap: 16px;
+.registration-title {
+  margin-bottom: 10px;
+}
+
+.registration-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+}
+
+.registration-details > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-label {
+  color: #777;
+  font-size: 13px;
+}
+
+.registration-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 </style>
