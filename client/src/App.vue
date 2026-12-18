@@ -76,7 +76,7 @@ async function onLogoutButtonCLick() {
             </li>
           </ul>
           <ul class="navbar-nav">
-            <li class="nav-item dropdown">
+            <li class="nav-item dropdown" v-if="role === 2">
               <a
                 class="nav-link dropdown-toggle"
                 href="#"
@@ -91,7 +91,7 @@ async function onLogoutButtonCLick() {
               </ul>
             </li>
           </ul>
-          <div role="search">
+          <div v-if="isAuthenticated" role="search">
             Авторизован:{{ username }}
             <button
               v-if="isAuthenticated"

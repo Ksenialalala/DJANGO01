@@ -12,6 +12,7 @@ const locationToEdit = ref({});
 async function fetchLocations() {
     loading.value = true;
     const r = await axios.get("/api/locations/");
+    console.log(r.data)
     locations.value = r.data;
     loading.value = false;
 }
@@ -37,6 +38,8 @@ async function onUpdateLocation() {
 }
 
 async function onLocationAdd() {
+    console.log(locationToAdd.value);
+    
     await axios.post("/api/locations/", locationToAdd.value);
     await fetchLocations();
 }

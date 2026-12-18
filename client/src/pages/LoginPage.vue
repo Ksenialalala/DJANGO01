@@ -15,12 +15,20 @@ async function onLoginClick() {
 </script>
 
 <template>
-  <div class="d-flex justify-content-center p-4">
-    <form style="width: 350px" @submit.prevent.stop="onLoginClick">
+  <div class="login-container">
+    <form class="login-form" @submit.prevent.stop="onLoginClick">
+      <h4 class="login-title">Вход в систему</h4>
+
       <div class="mb-3">
-        <label class="form-label"> Логин </label>
-        <input v-model="username" required type="text" class="form-control" />
+        <label class="form-label">Логин</label>
+        <input
+          v-model="username"
+          required
+          type="text"
+          class="form-control"
+        />
       </div>
+
       <div class="mb-3">
         <label class="form-label">Пароль</label>
         <input
@@ -30,10 +38,31 @@ async function onLoginClick() {
           class="form-control"
         />
       </div>
-      <button class="btn btn-primary">Войти</button>
+
+      <button class="btn btn-primary w-100">
+        Войти
+      </button>
     </form>
   </div>
 </template>
 
 <style>
+.login-container {
+  display: flex;
+  justify-content: center;
+  padding: 30px 15px;
+}
+
+.login-form {
+  width: 100%;
+  max-width: 350px;
+  padding: 20px;
+  border: 1px solid silver;
+  border-radius: 8px;
+}
+
+.login-title {
+  margin-bottom: 20px;
+  text-align: center;
+}
 </style>

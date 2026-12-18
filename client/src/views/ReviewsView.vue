@@ -23,12 +23,16 @@ async function fetchReviews() {
 
   const r = await axios.get("/api/reviews/");
 
+  console.log(r.data);
+
   reviews.value = r.data;
   loading.value = false;
 }
 
 async function fetchEvents() {
   const r = await axios.get("/api/events/");
+
+  console.log(r.data);
 
   events.value = r.data;
 }
@@ -106,8 +110,10 @@ async function onUpdateReview() {
 }
 
 async function onReviewAdd() {
-  await axios.post("/api/reviews/", reviewToAdd.value);
+  console.log(reviewToAdd.value);
 
+  await axios.post("/api/reviews/", reviewToAdd.value);
+  
   await fetchReviews();
 }
 

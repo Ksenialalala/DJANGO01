@@ -1,6 +1,11 @@
 <script setup>
 import { ref, onBeforeMount } from "vue";
 import axios from "axios";
+import useProfileStore from "@/stores/profileStore";
+import { storeToRefs } from "pinia";
+
+const profileStore = useProfileStore();
+const { role } = storeToRefs(profileStore);
 
 const registrations = ref([]);
 const events = ref([]);
@@ -98,7 +103,7 @@ onBeforeMount(async () => {
 
 <template>
   <div class="container-fluid">
-    <div v-if="role == 2" class="p-2">
+    <div v-if="role === 2" class="p-2">
       <form @submit.prevent.stop="onRegistrationAdd">
         <div class="row">
           <div class="col">
