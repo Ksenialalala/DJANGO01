@@ -41,7 +41,13 @@ const filteredEventMaterials = computed(() => {
             (event?.title || "").toLowerCase().includes(searchText.value.toLowerCase())
         );
     });
-});
+})
+
+function getEventTitle(material) {
+  const event = events.value.find(event => event.id === material.event);
+
+  return event ? event.title : material.event;
+}
 
 async function onEventMaterialEditClick(eventMaterial) {
   eventMaterialToEdit.value = { ...eventMaterial };
@@ -83,10 +89,6 @@ async function onEventMaterialAdd() {
   await fetchEventMaterials();
 }
 
-function eventMaterialsFileChange() {
-  eventMaterialToAdd.value.file = eventMaterialsFileRef.value.files[0];
-}
-
 function eventMaterialsEditFileChange() {
   eventMaterialToEdit.value.file = eventMaterialsEditFileRef.value.files[0];
 }
@@ -106,8 +108,6 @@ onBeforeMount(async () => {
 
 <template>
   <div class="container-fluid">
-    <!-- Добавление материала -->
-
     <div class="p-2">
       <form @submit.prevent.stop="onEventMaterialAdd">
         <div class="row">
@@ -158,7 +158,9 @@ onBeforeMount(async () => {
               <label>Описание</label>
             </div>
           </div>
+        </div>
 
+        <div class="p-2">
           <div class="col">
             <label class="form-label"> Файл </label>
 
@@ -166,19 +168,16 @@ onBeforeMount(async () => {
               class="form-control"
               type="file"
               ref="eventMaterialsFileRef"
-              @change="eventMaterialsFileChange"
               required
             />
           </div>
 
-          <div class="col-auto">
+          <div class="col-auto mt-2">
             <button class="btn btn-primary">Добавить</button>
           </div>
         </div>
       </form>
     </div>
-
-    <!-- Модальное окно редактирования -->
 
     <div class="modal fade" id="editEventMaterialModal" tabindex="-1">
       <div class="modal-dialog">
@@ -314,32 +313,43 @@ onBeforeMount(async () => {
         :key="item.id"
         class="event-material-item"
       >
-        <div>Мероприятие: {{ item.event }}</div>
+        <div class="event-material-info">
+          <h5 class="event-material-title">
+            {{ item.title }}
+          </h5>
 
-        <div>
-          {{ item.title }}
+          <div class="event-material-details">
+            <div>
+              <span class="detail-label">Мероприятие</span>
+              <span>{{ getEventTitle(item) }}</span>
+            </div>
+
+            <div>
+              <span class="detail-label">Описание</span>
+              <span>{{ item.description }}</span>
+            </div>
+
+            <div v-if="item.file">
+              <span class="detail-label">Файл</span>
+              <a :href="item.file" target="_blank">Открыть файл</a>
+            </div>
+          </div>
         </div>
 
-        <div>
-          {{ item.description }}
+        <div class="event-material-actions">
+          <button
+            class="btn btn-success"
+            @click="onEventMaterialEditClick(item)"
+            data-bs-toggle="modal"
+            data-bs-target="#editEventMaterialModal"
+          >
+            <i class="bi bi-pencil-fill"></i>
+          </button>
+
+          <button class="btn btn-danger" @click="onRemoveClick(item)">
+            <i class="bi bi-x-circle"></i>
+          </button>
         </div>
-
-        <div v-if="item.file">
-          <a :href="item.file" target="_blank"> Открыть файл </a>
-        </div>
-
-        <button
-          class="btn btn-success"
-          @click="onEventMaterialEditClick(item)"
-          data-bs-toggle="modal"
-          data-bs-target="#editEventMaterialModal"
-        >
-          <i class="bi bi-pencil-fill"></i>
-        </button>
-
-        <button class="btn btn-danger" @click="onRemoveClick(item)">
-          <i class="bi bi-x-circle"></i>
-        </button>
       </div>
     </div>
   </div>
@@ -348,17 +358,42 @@ onBeforeMount(async () => {
 
 <style lang="scss" scoped>
 .event-material-item {
-  padding: 0.5rem;
-  margin: 0.5rem 0;
+  padding: 15px;
+  margin: 10px 0;
   border: 1px solid silver;
   border-radius: 8px;
-
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr auto auto auto;
-
-  align-content: center;
+  grid-template-columns: 1fr auto;
+  gap: 15px;
   align-items: center;
+}
 
-  gap: 16px;
+.event-material-title {
+  margin-bottom: 10px;
+}
+
+.event-material-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+}
+
+.event-material-details > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-label {
+  color: #777;
+  font-size: 13px;
+}
+
+.event-material-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 </style>
