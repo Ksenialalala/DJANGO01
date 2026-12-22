@@ -308,11 +308,7 @@ onBeforeMount(async () => {
     <div v-if="loading">Гружу...</div>
 
     <div>
-      <div
-        v-for="item in filteredEventMaterials"
-        :key="item.id"
-        class="event-material-item"
-      >
+      <div v-for="item in filteredEventMaterials" :key="item.id" class="event-material-item">
         <div class="event-material-info">
           <h5 class="event-material-title">
             {{ item.title }}

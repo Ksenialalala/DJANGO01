@@ -371,7 +371,7 @@ onBeforeMount(async () => {
     <div v-if="loading">Гружу...</div>
 
     <div>
-      <div v-for="item in filteredOrganizers" class="organizer-item">
+      <div v-for="item in filteredOrganizers" :key="item.id" class="organizer-item">
         <div class="organizer-content">
           <div class="organizer-info">
             <div class="organizer-header">

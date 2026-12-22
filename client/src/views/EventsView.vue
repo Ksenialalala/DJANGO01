@@ -361,7 +361,7 @@ onBeforeMount(async () => {
                 v-model="eventToAdd.location"
                 required
               >
-                <option v-for="location in locations" :value="location.id">
+                <option v-for="location in locations" :key="location.id" :value="location.id">
                   {{ location.name }}
                 </option>
               </select>
@@ -376,7 +376,7 @@ onBeforeMount(async () => {
                 v-model="eventToAdd.organizer"
                 required
               >
-                <option v-for="organizer in organizers" :value="organizer.id">
+                <option v-for="organizer in organizers" :key="organizer.id" :value="organizer.id">
                   {{ organizer.name }}
                 </option>
               </select>
@@ -506,7 +506,7 @@ onBeforeMount(async () => {
               <div class="col">
                 <div class="form-floating">
                   <select class="form-select" v-model="eventToEdit.location">
-                    <option v-for="location in locations" :value="location.id">
+                    <option v-for="location in locations" :key="location.id" :value="location.id">
                       {{ location.name }}
                     </option>
                   </select>
@@ -517,10 +517,7 @@ onBeforeMount(async () => {
               <div class="col">
                 <div class="form-floating">
                   <select class="form-select" v-model="eventToEdit.organizer">
-                    <option
-                      v-for="organizer in organizers"
-                      :value="organizer.id"
-                    >
+                    <option v-for="organizer in organizers" :key="organizer.id" :value="organizer.id">
                       {{ organizer.name }}
                     </option>
                   </select>
@@ -856,7 +853,7 @@ onBeforeMount(async () => {
     <div v-if="loading">Гружу...</div>
 
     <div>
-      <div v-for="item in filteredEvents" class="event-item">
+      <div v-for="item in filteredEvents" :key="item.id" class="event-item">
         <div class="event-content">
           <div class="event-info">
             <div class="event-header">

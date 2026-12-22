@@ -18,7 +18,7 @@
       </div>
 
       <div class="home-image">
-        <img src="http://127.0.0.1:8000/media/library/library_events.jpg" alt="Мероприятие">
+        <img :src="'/media/library/library_events.jpg'" alt="Мероприятие">
       </div>
     </div>
 

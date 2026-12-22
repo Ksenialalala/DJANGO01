@@ -276,7 +276,7 @@ onBeforeMount(async () => {
     <div v-if="loading">Гружу...</div>
 
     <div>
-      <div v-for="item in registrations" class="registration-item">
+      <div v-for="item in registrations" :key="item.id" class="registration-item">
         <div class="registration-info">
           <h5 class="registration-title">
             {{ getEventTitle(item) }}

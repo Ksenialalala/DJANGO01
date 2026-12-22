@@ -148,7 +148,7 @@ onBeforeMount(async () => {
           <div class="col">
             <div class="form-floating">
               <select class="form-select" v-model="reviewToAdd.event" required>
-                <option v-for="event in events" :value="event.id">
+                <option v-for="event in events" :key="event.id" :value="event.id">
                   {{ event.title }}
                 </option>
               </select>
@@ -209,7 +209,7 @@ onBeforeMount(async () => {
               <div class="col">
                 <div class="form-floating">
                   <select class="form-select" v-model="reviewToEdit.event">
-                    <option v-for="event in events" :value="event.id">
+                    <option v-for="event in events" :key="event.id" :value="event.id">
                       {{ event.title }}
                     </option>
                   </select>
@@ -272,59 +272,59 @@ onBeforeMount(async () => {
     </div>
 
     <div class="container mt-3">
-  <div class="mb-3">
-    <label for="searchInput" class="form-label">
-      Поиск по отзывам:
-    </label>
-    <input
-      id="searchInput"
-      type="text"
-      class="form-control"
-      v-model="searchText"
-      placeholder="Введите название мероприятия или комментарий"
-    >
-  </div>
+      <div class="mb-3">
+        <label for="searchInput" class="form-label">
+          Поиск по отзывам:
+        </label>
+        <input
+          id="searchInput"
+          type="text"
+          class="form-control"
+          v-model="searchText"
+          placeholder="Введите название мероприятия или комментарий"
+        >
+      </div>
 
-  <button
-    class="btn btn-primary mb-3"
-    @click="showMyReviews = !showMyReviews"
-  >
-    {{ showMyReviews ? 'Все отзывы' : 'Мои отзывы' }}
-  </button>
-
-  <div class="mb-3">
-    <label for="eventSelect" class="form-label">
-      Фильтр по мероприятию:
-    </label>
-    <select
-      id="eventSelect"
-      class="form-select"
-      v-model="selectedEvent"
-    >
-      <option value="">Все мероприятия</option>
-      <option v-for="event in events" :key="event.id" :value="event.id">
-        {{ event.title }}
-      </option>
-    </select>
-  </div>
-
-  <div class="mb-3">
-      <label for="ratingSelect" class="form-label">
-        Фильтр по диапазону оценок:
-      </label>
-      <select
-        id="ratingSelect"
-        class="form-select"
-        v-model="selectedRating"
+      <button
+        class="btn btn-primary mb-3"
+        @click="showMyReviews = !showMyReviews"
       >
-        <option value="">Все оценки</option>
-        <option value="4-5">От 4 до 5</option>
-        <option value="3-4">От 3 до менее 4</option>
-        <option value="2-3">От 2 до менее 3</option>
-        <option value="1-2">От 1 до менее 2</option>
-      </select>
+        {{ showMyReviews ? 'Все отзывы' : 'Мои отзывы' }}
+      </button>
+
+      <div class="mb-3">
+        <label for="eventSelect" class="form-label">
+          Фильтр по мероприятию:
+        </label>
+        <select
+          id="eventSelect"
+          class="form-select"
+          v-model="selectedEvent"
+        >
+          <option value="">Все мероприятия</option>
+          <option v-for="event in events" :key="event.id" :value="event.id">
+            {{ event.title }}
+          </option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+          <label for="ratingSelect" class="form-label">
+            Фильтр по диапазону оценок:
+          </label>
+          <select
+            id="ratingSelect"
+            class="form-select"
+            v-model="selectedRating"
+          >
+            <option value="">Все оценки</option>
+            <option value="4-5">От 4 до 5</option>
+            <option value="3-4">От 3 до менее 4</option>
+            <option value="2-3">От 2 до менее 3</option>
+            <option value="1-2">От 1 до менее 2</option>
+          </select>
+        </div>
     </div>
-  </div>
 
   <div class="card mb-3">
     <div class="card-body">
@@ -344,7 +344,7 @@ onBeforeMount(async () => {
   <div v-if="loading">Гружу...</div>
 
     <div>
-      <div v-for="item in filteredReviews" class="review-item">
+      <div v-for="item in filteredReviews" :key="item.id" class="review-item">
         <div class="review-info">
           <h5 class="review-title">{{ getEventTitle(item) }}</h5>
 

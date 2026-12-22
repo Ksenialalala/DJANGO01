@@ -46,7 +46,7 @@ async function onStatusChange(status) {
         :value="registration.status"
         @change="onStatusChange($event.target.value)"
     >
-        <option v-for="s in statuses" :value="s.value">
+        <option v-for="s in statuses" :key="s.value" :value="s.value">
             {{ s.title }}
         </option>
     </select>

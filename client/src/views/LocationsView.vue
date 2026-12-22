@@ -145,7 +145,7 @@ onBeforeMount(async () => {
 
     <div v-if="loading">Гружу...</div>
     <div>
-        <div v-for="item in filteredLocations" class="location-item">
+        <div v-for="item in filteredLocations" :key="item.id" class="location-item">
             <div class="location-info">
                 <h5 class="location-title">{{ item.name }}</h5>
 
